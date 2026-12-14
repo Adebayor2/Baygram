@@ -1,0 +1,7 @@
+query CallIceServers {
+  iceServers {
+    urls
+    username
+    credential
+  }
+}

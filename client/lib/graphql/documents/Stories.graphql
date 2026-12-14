@@ -1,0 +1,74 @@
+fragment StoryFields on Story {
+  id
+  author {
+    id
+    username
+    fullName
+    avatarUrl
+  }
+  media {
+    publicId
+    url
+    type
+    width
+    height
+    durationSec
+  }
+  caption
+  createdAt
+  expiresAt
+  viewedByViewer
+  viewersCount
+}
+
+fragment StoryGroupFields on StoryGroup {
+  author {
+    id
+    username
+    fullName
+    avatarUrl
+  }
+  stories {
+    ...StoryFields
+  }
+  hasUnseen
+  latestAt
+}
+
+query StoriesTray {
+  storiesTray {
+    ...StoryGroupFields
+  }
+}
+
+query UserStories($username: String!) {
+  userStories(username: $username) {
+    ...StoryFields
+  }
+}
+
+query StoryViewers($storyId: ID!, $first: Int!, $after: String) {
+  storyViewers(storyId: $storyId, first: $first, after: $after) {
+    items {
+      id
+      username
+      fullName
+      avatarUrl
+    }
+    nextCursor
+  }
+}
+
+mutation CreateStory($media: MediaInput!, $caption: String) {
+  createStory(media: $media, caption: $caption) {
+    ...StoryFields
+  }
+}
+
+mutation DeleteStory($storyId: ID!) {
+  deleteStory(storyId: $storyId)
+}
+
+mutation ViewStory($storyId: ID!) {
+  viewStory(storyId: $storyId)
+}

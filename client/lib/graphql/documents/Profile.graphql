@@ -1,0 +1,105 @@
+fragment ProfileFields on Profile {
+  id
+  username
+  fullName
+  bio
+  avatarUrl
+  isPrivate
+  postsCount
+  followersCount
+  followingCount
+  viewerFollowStatus
+  followsViewer
+  viewerIsBlocking
+}
+
+fragment ProfileListItem on Profile {
+  id
+  username
+  fullName
+  avatarUrl
+}
+
+query ProfileByUsername($username: String!) {
+  profile(username: $username) {
+    ...ProfileFields
+  }
+}
+
+query CurrentProfileSettings {
+  me {
+    ...ProfileFields
+  }
+}
+
+query ProfileFollowers($username: String!, $first: Int!, $after: String) {
+  followers(username: $username, first: $first, after: $after) {
+    items {
+      ...ProfileListItem
+    }
+    nextCursor
+  }
+}
+
+query ProfileFollowing($username: String!, $first: Int!, $after: String) {
+  following(username: $username, first: $first, after: $after) {
+    items {
+      ...ProfileListItem
+    }
+    nextCursor
+  }
+}
+
+mutation FollowProfile($username: String!) {
+  follow(username: $username) {
+    ...ProfileFields
+  }
+}
+
+mutation UnfollowProfile($username: String!) {
+  unfollow(username: $username) {
+    ...ProfileFields
+  }
+}
+
+mutation BlockProfile($username: String!) {
+  block(username: $username) {
+    ...ProfileFields
+  }
+}
+
+mutation UnblockProfile($username: String!) {
+  unblock(username: $username) {
+    ...ProfileFields
+  }
+}
+
+mutation UpdateProfileFields($input: UpdateProfileInput!) {
+  updateProfile(input: $input) {
+    ...ProfileFields
+  }
+}
+
+mutation AvatarUploadSignature($kind: MediaKind!) {
+  createUploadSignature(kind: $kind) {
+    cloudName
+    apiKey
+    timestamp
+    folder
+    signature
+    resourceType
+    uploadUrl
+  }
+}
+
+mutation SetProfileAvatar($publicId: String!) {
+  setAvatar(publicId: $publicId) {
+    ...ProfileFields
+  }
+}
+
+mutation RemoveProfileAvatar {
+  removeAvatar {
+    ...ProfileFields
+  }
+}

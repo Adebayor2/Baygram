@@ -1,5 +1,6 @@
 import { Worker } from "bullmq";
 import { bullRedis } from "./config/queues.js";
+import { logger } from "./config/logger.js";
 import { processNotificationJob } from "./modules/notifications/service.js";
 import { processMediaDestroy } from "./jobs/processors/media.js";
 import { refreshExplore } from "./jobs/processors/explore.js";
@@ -21,10 +22,10 @@ const notificationWorker = new Worker(
   { connection: bullRedis }
 );
 notificationWorker.on("completed", (job) =>
-  console.log(`Job completed notifications:${job.id}`)
+  logger.info({ jobId: job.id }, "Notification job completed")
 );
 notificationWorker.on("failed", (job, error) =>
-  console.error(`Job failed notifications:${job?.id}`, error.message)
+  logger.error({ jobId: job?.id, err: error }, "Notification job failed")
 );
 
 const mediaWorker = new Worker(
@@ -100,4 +101,4 @@ async function shutdown(): Promise<void> {
 process.once("SIGTERM", () => void shutdown());
 process.once("SIGINT", () => void shutdown());
 
-console.log("Workers ready");
+logger.info("Workers ready");

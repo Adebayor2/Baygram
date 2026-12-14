@@ -1,7 +1,8 @@
-# PRD.md — Social App Backend (Instagram-style)
+# PRD.md — Social App (Instagram-style): Backend + Frontend
 
 > Product Requirements Document written for an **AI coding agent** working inside VS Code.
-> Build the backend **one feature at a time**. Every feature has requirements, exact steps, and a test. Do not start the next feature until the current one passes its test and the owner replies **"I'm done"**.
+> **Part 1** is the backend (T0, F3 to F22). **Part 2** is the Next.js PWA frontend and its design system (FE1 to FE13, from Section 6).
+> Build **one feature at a time**. Every feature has requirements, exact steps, and a test. Do not start the next feature until the current one passes its test and the owner replies **"I'm done"**.
 
 ---
 
@@ -38,11 +39,11 @@
 
 ## 1. Product overview
 
-An Instagram-style social app. This PRD covers the **backend only**: a scalable GraphQL API with real-time messaging, notifications, voice/video call signaling, background jobs, caching, and containerised deployment.
+An Instagram-style social app. **Part 1** is a scalable GraphQL backend with real-time messaging, notifications, voice/video call signaling, background jobs, caching, and containerised deployment. **Part 2** is a minimalistic Next.js progressive web app (navy, light blue, and white; Google Fonts; Lucide icons) whose home page is the Log in / Create account screen.
 
-**In scope:** auth integration, profiles, follows/blocks, media uploads, posts, likes/comments/saves, feed/explore, hashtags/mentions/search, notifications, WebSockets, direct messages, stories, push notifications, WebRTC call signaling, background jobs, security hardening, tests, Docker, scaling lab.
+**In scope:** auth integration, profiles, follows/blocks, media uploads, posts, likes/comments/saves, feed/explore, hashtags/mentions/search, notifications, WebSockets, direct messages, stories, push notifications, WebRTC call signaling, background jobs, security hardening, tests, Docker, scaling lab, and the Next.js PWA frontend with its design system.
 
-**Out of scope (later, separate PRD):** Next.js PWA frontend and design, content moderation/reporting, payments, ads, recommendation ML, email sending.
+**Out of scope:** content moderation/reporting, payments, ads, recommendation ML, email sending.
 
 ### Owner's learning goals and where they are covered
 
@@ -51,7 +52,7 @@ An Instagram-style social app. This PRD covers the **backend only**: a scalable 
 | How WebSockets work | F11, F12, F13, F18 |
 | Redis caching and other Redis uses | F3, F8, F10, F11, F14, F19 |
 | Cloudinary object storage | F5, F6, F14 |
-| PWA push notifications (server side) | F17 |
+| PWA (install, offline, push notifications) | F17 (server), FE11 (browser) |
 | Docker containerisation | F21, F22 |
 | How modern chat / social apps work, and scaling | F8, F12, F14, F21, F22 |
 
@@ -110,6 +111,7 @@ social-app/
 ├── docker-compose.yml
 ├── nginx/nginx.conf                 (F22)
 ├── docs/ARCHITECTURE.md             (F22)
+├── web/                             (Part 2 frontend, full tree in Section 6.9)
 └── server/
     ├── Dockerfile                   (F21)
     ├── .env  .env.example  test-users.json (gitignored: .env, test-users.json)
@@ -224,27 +226,43 @@ If any item is missing or broken, tell the owner before continuing.
 
 ## 5. Progress Tracker (the agent ticks boxes)
 
-- [x] T0 Test tooling
-- [x] F3 Profiles + Redis cache-aside + module refactor
-- [x] F4 Follows, follow requests, blocks
-- [x] F5 Cloudinary media uploads + avatar
-- [x] F6 Posts
-- [x] F7 Likes, comments, replies, saves
-- [x] F8 Home feed + Explore (v1)
-- [x] F9 Hashtags, mentions, search
-- [x] F10 Notifications (persistent)
-- [x] F11 Socket.IO + Redis adapter + presence
-- [x] F12 Direct messages and group chat
-- [x] F13 Real-time notifications
-- [x] F14 Background jobs (BullMQ) + Explore v2
-- [x] F15 Stories
+- [ ] T0 Test tooling
+- [ ] F3 Profiles + Redis cache-aside + module refactor
+- [ ] F4 Follows, follow requests, blocks
+- [ ] F5 Cloudinary media uploads + avatar
+- [ ] F6 Posts
+- [ ] F7 Likes, comments, replies, saves
+- [ ] F8 Home feed + Explore (v1)
+- [ ] F9 Hashtags, mentions, search
+- [ ] F10 Notifications (persistent)
+- [ ] F11 Socket.IO + Redis adapter + presence
+- [ ] F12 Direct messages and group chat
+- [ ] F13 Real-time notifications
+- [ ] F14 Background jobs (BullMQ) + Explore v2
+- [ ] F15 Stories
 - [ ] F16 Reels (optional, ask the owner first)
-- [x] F17 Web Push notifications
-- [x] F18 Voice and video call signaling
-- [x] F19 Security and reliability hardening
-  - [x] F20 Unit tests and CI
-- [ ] F21 Docker containerisation
-- [ ] F22 Scaling lab (load balancer, replicas) + architecture doc
+- [ ] F17 Web Push notifications
+- [ ] F18 Voice and video call signaling
+- [ ] F19 Security and reliability hardening
+- [x] F20 Unit tests and CI
+- [x] F21 Docker containerisation
+- [ ] F22 Scaling lab (load balancer, replicas) + architecture doc (deferred until last, per owner)
+
+**Part 2: Frontend**
+
+- [x] FE1 Foundation and design system (automated checks passed; owner confirmed #ADD8E6)
+- [ ] FE2 Home page: Log in / Create account, onboarding, reset, route guard (implementation and automated checks complete; real Supabase journey pending credentials)
+- [x] FE3 Data layer and app shell
+- [x] FE4 Profiles
+- [x] FE5 Create post and post detail (frontend checks passed; live Cloudinary/backend integration not exercised)
+- [x] FE6 Feed, stories tray, explore, search (feed, explore, search, and tag checks passed)
+- [x] FE7 Real-time notifications (Socket.IO provider, unread badges, notification list, and mark-all checks passed)
+- [x] FE8 Messages (conversation list, chat sending, retries, and FE8 Playwright checks passed)
+- [x] FE9 Stories (story tray, viewer, creation, viewers, expiration UI, and FE9 Playwright checks passed)
+- [x] FE10 Voice and video calls (two-context fake-media audio/video, controls, decline, missed, busy, and permission checks passed; real-device manual call not exercised)
+- [x] FE11 Progressive Web App (manifest/Apple icon, production worker precache/offline/cache isolation, push toggle, and FE04/FE11 checks passed; live push delivery, update flow, and phone installation not exercised)
+- [x] FE12 Polish and quality pass (implementation and automated checks complete; Lighthouse mobile scores remain unverified)
+- [ ] FE13 Containerise the frontend and run the full stack
 
 ---
 
@@ -269,7 +287,7 @@ extend type Mutation { updateProfile(input: UpdateProfileInput!): Profile! }
 ```
 
 ### Rules
-- `username`: `^[a-z0-9_]{3,20}$`, lowercased. Reject reserved names: `admin, support, api, explore, settings, login, logout, me, help, root, www, messages, notifications, stories, reels`.
+- `username`: `^[a-z0-9_]{3,20}$`, lowercased. Reject reserved names: `admin, support, api, explore, settings, login, logout, me, help, root, www, messages, notifications, stories, reels, feed, create, onboarding, auth, offline, design, p, static, _next` (every static top-level frontend route must be reserved).
 - `fullName` max 50, `bio` max 150. `updateProfile` needs at least one field. Username must stay unique (return `BAD_USER_INPUT`, "That username is already taken.").
 - `profile(username)` requires login (any logged-in user). Returns `null` if it does not exist (not an error).
 
@@ -1267,9 +1285,493 @@ Open `http://localhost:4000/call-test/` in two tabs, paste alice's token in one 
 
 ---
 
-## Phase 2 (NOT part of this PRD)
+# PART 2 — FRONTEND (Next.js PWA)
 
-The Next.js PWA frontend: design system, screens, service worker and manifest, offline support, subscribing to push, WebSocket client, WebRTC call UI. It will be specified in a separate PRD after F22.
+> **Order:** by default, finish the whole backend (F22) first, as the owner planned. The owner may choose to interleave: every frontend feature lists the backend features it needs under **Requires**.
+> Same rules as Part 1 (Section 0): one feature at a time, test it, report, then wait for **"I'm done"**.
+
+### Frontend Definition of Done (applies to every FE feature)
+
+- [ ] `npm run typecheck`, `npm run lint`, and `npm run build` pass (inside `web/`)
+- [ ] The feature's Playwright tests pass (`npm run e2e -- <file>`) and earlier ones still pass
+- [ ] No hard-coded colors, fonts, radii, or shadows outside `globals.css`; only token utilities are used
+- [ ] Axe accessibility scan shows no serious or critical violations on touched pages
+- [ ] Checked at 360, 768, and 1280 px widths: no horizontal scroll, touch targets at least 44 px
+- [ ] Loading, empty, and error states exist for every data-driven view
+- [ ] Progress Tracker ticked; plain-language report delivered to the owner
+
+---
+
+## 6. Frontend design and architecture
+
+### 6.1 Frontend stack (fixed decisions)
+
+| Concern | Choice |
+|---|---|
+| Framework | Next.js (latest stable, App Router), React, TypeScript strict. Server Components by default; add `"use client"` only when a component needs state, effects, or event handlers |
+| Styling | Tailwind CSS v4 with CSS-first tokens (`@theme` in `globals.css`). No component library: build a small `ui/` kit |
+| Fonts | Google Fonts through `next/font/google` (self-hosted at build time, no layout shift) |
+| Icons | `lucide-react` |
+| Server data | TanStack Query + `graphql-request`; types generated with GraphQL Code Generator (`@graphql-codegen/cli`, `client-preset`) from the backend schema. *Why not Apollo Client:* `useInfiniteQuery` matches our cursor pagination exactly and optimistic updates are simpler |
+| Forms | `react-hook-form` + `zod` + `@hookform/resolvers` |
+| Auth | `@supabase/supabase-js` + `@supabase/ssr` (session in cookies, so Next.js can guard routes). Follow the current Supabase guide for Next.js; use `middleware.ts` or `proxy.ts`, whichever the installed Next.js version expects |
+| Real time | `socket.io-client`, `transports: ['websocket']` only |
+| Calls | Browser WebRTC API (no library) |
+| PWA | `app/manifest.ts` + a **hand-written** `public/sw.js` (no plugin, so the owner can read and learn it) |
+| Tests | Playwright (+ `@axe-core/playwright`) for end-to-end, Vitest for utilities |
+| Motion | CSS transitions only; no animation library |
+| Theme | Light theme only in v1; tokens are structured so dark mode can be added later |
+
+### 6.2 Design principles (minimalistic)
+
+1. **Content first.** Photos and videos are the visual hero; the interface stays quiet around them.
+2. **Whitespace over decoration.** Generous spacing, thin 1px borders instead of heavy shadows, no gradients, no textures.
+3. **Three colors, used with restraint.** Navy for text and primary actions, light blue for soft surfaces and highlights, white for the canvas.
+4. **One idea per screen.** One primary action per view.
+5. **Consistent shapes.** 12px corners on controls, 16px on larger containers, full round on avatars and badges.
+6. **Calm motion.** 150 to 200 ms ease-out, and respect `prefers-reduced-motion`.
+7. **Accessible by default.** WCAG AA contrast, visible focus, labels on every input, keyboard navigable.
+8. **Mobile first.** Design at 360 px, then enhance for tablet and desktop.
+
+### 6.3 Color system
+
+The owner supplied: `#ADDFI` (not a valid hex code, because `I` is not a hex digit), `#003152`, and `#ffff` (incomplete). **Assumed values: light blue `#ADD8E6`, navy `#003152`, white `#FFFFFF`.** All colors live in one place (`globals.css`), so the owner can change them by editing a single file. Ask the owner to confirm the light blue before FE1 is finished.
+
+```css
+@import "tailwindcss";
+
+@theme {
+  /* Remove Tailwind's default palette so ONLY brand tokens exist */
+  --color-*: initial;
+
+  /* Brand */
+  --color-white: #FFFFFF;
+  --color-navy: #003152;          /* text, primary buttons, filled icons */
+  --color-navy-hover: #00253E;
+  --color-navy-pressed: #001B2D;
+  --color-ice-300: #ADD8E6;       /* light blue: accents, highlights, rings */
+  --color-ice-200: #D6ECF2;       /* secondary buttons, selected states */
+  --color-ice-100: #EFF7FA;       /* subtle surfaces, hover backgrounds */
+  --color-ice-50:  #F7FBFD;       /* page sections, skeletons */
+
+  /* Neutrals derived from the navy */
+  --color-ink-muted: #4C6F86;     /* secondary text (navy at about 70%) */
+  --color-line: #E0E6EA;          /* borders and dividers (navy at about 12%) */
+
+  /* Functional only (errors and success), never decorative */
+  --color-danger: #B42318;
+  --color-danger-soft: #FEF3F2;
+  --color-success: #067647;
+
+  /* Shape and elevation */
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 1px 2px rgb(0 49 82 / 0.06);
+  --shadow-md: 0 8px 24px rgb(0 49 82 / 0.08);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-white); color: var(--color-navy); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4 { font-family: var(--font-heading); }
+  :focus-visible { outline: 2px solid var(--color-navy); outline-offset: 2px; }
+}
+```
+
+#### Usage rules
+
+| Element | Token |
+|---|---|
+| Page background | `white` |
+| Subtle sections, hover backgrounds, skeletons | `ice-50`, `ice-100` |
+| Primary text and icons | `navy` |
+| Secondary text, captions, placeholders | `ink-muted` |
+| Borders, dividers | `line` |
+| Primary button | bg `navy`, text `white`; hover `navy-hover`; pressed `navy-pressed` |
+| Secondary button | bg `ice-200`, text `navy`; hover `ice-300` |
+| Ghost button / icon button | transparent, text `navy`; hover bg `ice-100` |
+| Selected nav item, active tab | bg `ice-100`, filled `navy` icon |
+| Focus indicator | 2px `navy` outline, 2px offset (on navy surfaces use `ice-300`) |
+| Input focus | border `navy` plus a 3px `ice-300` ring |
+| Own chat bubble | bg `navy`, text `white`. Other's bubble: bg `ice-100`, text `navy` |
+| Unseen story ring | 2px `navy` ring with a 2px white gap. Seen: 1px `line` |
+| Unread badge, notification dot | bg `navy`, text `white` |
+| Brand panel (auth page) | bg `navy`; text `white`; supporting text `ice-200`; decorative shapes `ice-300` at 10 to 20% opacity |
+| Errors | text `danger`, bg `danger-soft` |
+
+**Never:** use `ice-300` as text on white (contrast about 1.5:1), put `ink-muted` on `navy`, use more than these colors, or add gradients.
+
+#### Contrast (verified, WCAG AA needs 4.5:1 for text)
+
+| Pair | Ratio |
+|---|---|
+| `navy` on `white` | about 13.5:1 (AAA) |
+| `white` on `navy` | about 13.5:1 (AAA) |
+| `navy` on `ice-300` | about 8.8:1 (AAA) |
+| `ink-muted` on `white` | about 5.3:1 (AA) |
+| `ice-200` on `navy` | high (AAA) |
+| `ice-300` on `white` | about 1.5:1 (**decorative only**) |
+
+### 6.4 Typography (Google Fonts)
+
+- **Headings: Plus Jakarta Sans** (600, 700, 800). **Body and interface: Inter** (400, 500, 600).
+- Fonts are variables (`--font-jakarta`, `--font-inter`), so swapping them later is a one-line change.
+
+```ts
+// src/app/layout.tsx (excerpt)
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"], variable: "--font-jakarta", display: "swap", weight: ["600", "700", "800"],
+});
+// <html className={`${inter.variable} ${jakarta.variable}`}>
+```
+
+| Style | Font | Size / line height (mobile to md and up) | Weight | Tracking | Used for |
+|---|---|---|---|---|---|
+| Display | Jakarta | 32/38 to 44/50 | 800 | -0.025em | Auth page headline |
+| H1 | Jakarta | 24/30 to 28/34 | 700 | -0.02em | Page titles |
+| H2 | Jakarta | 20/26 | 700 | -0.01em | Section titles |
+| H3 | Jakarta | 17/24 | 600 | 0 | Card titles |
+| Body | Inter | 16/24 | 400 | 0 | Default text, captions of posts |
+| Body strong | Inter | 16/24 | 600 | 0 | Usernames in posts |
+| Small | Inter | 14/20 | 400 or 500 | 0 | Helper text, metadata |
+| Caption | Inter | 12/16 | 500 | 0.01em | Timestamps, counts labels (`ink-muted`) |
+| Button | Inter | 15/20 | 600 | 0 | All buttons |
+
+Rules: sentence case everywhere (no ALL CAPS), maximum line length about 65 characters for long text, use `tabular-nums` for counts and timers, input text is at least 16px (prevents iOS zoom).
+
+### 6.5 Icons (Lucide)
+
+One set only: `lucide-react`, stroke width 1.75, sizes 20 (inline), 24 (navigation), 32 (empty states). Icons inherit `currentColor`. Active/liked states use a filled icon (`fill="currentColor"`). Icon-only buttons must have an `aria-label`. Names below follow the installed `lucide-react` version (check for renamed aliases):
+
+| Purpose | Icon | Purpose | Icon |
+|---|---|---|---|
+| Home / feed | `House` | Like | `Heart` |
+| Search | `Search` | Comment | `MessageCircle` |
+| Create | `SquarePlus` | Share / send | `Send` |
+| Reels | `Clapperboard` | Save | `Bookmark` |
+| Messages | `MessageCircle` or `Send` | More | `Ellipsis` |
+| Notifications | `Bell` | Settings | `Settings` |
+| Profile | `User` | Back / close | `ChevronLeft` / `X` |
+| Email / password | `Mail` / `Lock` | Show / hide password | `Eye` / `EyeOff` |
+| Loading | `Loader2` (spin) | Success / error | `Check` / `CircleAlert` |
+| Image / video / camera | `Image` / `Video` / `Camera` | Mic / camera off | `MicOff` / `VideoOff` |
+| Call / end call | `Phone` / `PhoneOff` | Offline / install | `WifiOff` / `Download` |
+| Log out | `LogOut` | Followers | `Users` |
+
+### 6.6 Layout and spacing
+
+- 4px spacing base (Tailwind scale). Page padding 16px on mobile, 24px from `md`.
+- Breakpoints: `sm` 640, `md` 768, `lg` 1024, `xl` 1280.
+- **App shell** (used after login):
+  - Mobile: top bar 56px (logo left; bell and messages icons right) and a **bottom tab bar** 64px with 5 items: House, Search, SquarePlus, Clapperboard, profile avatar. Respect safe-area insets (`env(safe-area-inset-bottom)`).
+  - `md` and up: a left **icon rail** 72px wide.
+  - `xl`: a left **sidebar** 244px with icon and label; optional right column 320px (suggestions).
+  - Main content column: maximum 630px, centered. Profile and explore grids up to 935px.
+- Posts are full-width edge-to-edge on mobile, with a 1px `line` divider between them; on desktop media gets 12px corners.
+- Lists use **skeletons** (shape of the content in `ice-100`), never full-page spinners.
+- Mobile uses **bottom sheets** for menus and forms; desktop uses centered **modals**.
+- Profile grid: 3 columns, 2px gap, square thumbnails.
+
+### 6.7 UI kit (`components/ui/`)
+
+| Component | Spec |
+|---|---|
+| `Button` | variants `primary`, `secondary`, `ghost`, `danger`; sizes `sm` 36px, `md` 44px, `lg` 52px; 12px radius; `loading` prop shows a spinner and disables; full-width option |
+| `IconButton` | 44px hit area, ghost style, required `aria-label` |
+| `Input`, `PasswordInput`, `Textarea` | 48px high, 12px radius, 1px `line` border, label above (Small, weight 500), helper and error text below (13px), error uses `danger` plus an icon, focus per Section 6.3 |
+| `Segmented` | A toggle with an `ice-100` track and a white active pill with `shadow-sm`; used on the auth page; arrow-key navigation, `role="tablist"` |
+| `Tabs` | Underlined tabs with a 2px `navy` indicator |
+| `Avatar` | sizes 24, 32, 40, 56, 96; round; fallback shows initials on `ice-200`; optional story ring |
+| `Sheet` / `Modal` | Focus trap, Escape to close, scroll lock, `aria-modal` |
+| `Toast` | Bottom on mobile, top-right on desktop; auto-dismiss 4s; `aria-live="polite"` |
+| `Skeleton`, `Spinner` | `ice-100` blocks with a gentle pulse (disabled for reduced motion) |
+| `Badge` | Navy pill with white text, max "99+" |
+| `EmptyState`, `ErrorState` | Icon (32px, `ice-300`), H3, one line of text, one action |
+| `Logo` | Wordmark in Jakarta 800 (navy; white on navy) with a small `ice-300` dot. The app name is a placeholder constant `APP_NAME` in `lib/constants.ts` ("Social App"): renaming is a one-line change plus the SVG |
+
+### 6.8 Home page (`/`): Login or Create account
+
+The public home page **is** the authentication page. It has two modes in one screen, switched by a segmented control: **Log in** and **Create account**.
+
+#### Wireframes
+
+Desktop (`lg` and up, two equal columns):
+```
+┌─────────────────────────────────┬─────────────────────────────────┐
+│ NAVY BRAND PANEL                │  WHITE                          │
+│ ● logo (white)                  │      [ Log in | Create account ]│
+│                                 │      Welcome back               │
+│  Share moments.                 │      Log in to continue.        │
+│  Stay close.                    │                                 │
+│  one supporting line (ice-200)  │      Email     [______________] │
+│                                 │      Password  [____________👁] │
+│   soft ice-blue circles         │                 Forgot password?│
+│   (CSS shapes, 10-20% opacity)  │      [        Log in         ]  │
+│                                 │                                 │
+│  © {current year}               │      Terms · Privacy            │
+└─────────────────────────────────┴─────────────────────────────────┘
+```
+
+Mobile (single column):
+```
+┌───────────────────────────┐
+│ NAVY HEADER               │
+│ ● logo                    │
+│ Share moments.            │
+│ Stay close.               │
+│╭─────────────────────────╮│  white sheet, 24px top radius,
+││ [ Log in | Create acc. ]││  overlaps the header by about 24px
+││ Welcome back            ││
+││ Email    [___________]  ││
+││ Password [_________👁]  ││
+││ [       Log in       ]  ││
+│╰─────────────────────────╯│
+└───────────────────────────┘
+```
+
+#### Copy
+
+| Place | Text |
+|---|---|
+| Hero headline | "Share moments. Stay close." |
+| Hero support line | "Photos, stories, and conversations with the people who matter." |
+| Login title / subtitle | "Welcome back" / "Log in to continue." |
+| Signup title / subtitle | "Create your account" / "It takes less than a minute." |
+| Primary buttons | "Log in" / "Create account" |
+| Legal line | "By continuing, you agree to our Terms and Privacy Policy." (links to placeholder pages) |
+
+#### Log in mode
+- Fields: **Email**, **Password** (show/hide with `Eye`/`EyeOff`). A "Forgot password?" text link under the password field.
+- Supabase `signInWithPassword`. On success: call `me`; if the profile is `null`, go to `/onboarding`, otherwise `/feed`.
+- Friendly errors (inline banner above the button, `aria-live`): wrong credentials gives "Email or password is incorrect."; unconfirmed email gives "Please confirm your email first." with a **Resend confirmation** button; rate limit gives "Too many attempts. Please wait a minute and try again."
+
+#### Create account mode
+- Fields: **Email**, **Password** (minimum 8 characters, at least one letter and one number; a live checklist under the field turns each rule from `ink-muted` to `success` with a `Check` icon).
+- Supabase `signUp` with `emailRedirectTo` set to `{origin}/auth/callback`.
+- If a session is returned (email confirmation disabled in Supabase): go to `/onboarding`.
+- Otherwise replace the form with a **"Check your email"** state: a `Mail` icon in an `ice-100` circle, the text "We sent a confirmation link to {email}", a **Resend email** button (60-second cooldown timer) and a **Back to log in** link. Show this same state even if the email already exists (do not reveal which emails have accounts).
+- Password rules error: "Use at least 8 characters with a letter and a number."
+
+#### Forgot password (inside the same card)
+- Replaces the form with: Email field, **Send reset link** button, then a success message "If an account exists for that email, a reset link is on its way." and a "Back to log in" link.
+- The email link goes to `/auth/callback`, then to `/auth/reset` where the user sets a new password (`updateUser`), then to `/feed`.
+
+#### Behaviour and quality
+- Switching modes keeps the typed email, moves focus to the new heading, and updates the URL query (`/?mode=signup`) so the mode can be deep-linked.
+- Submit on Enter. While submitting: button shows the spinner and all fields are disabled. Client validation runs on blur and on submit (`zod`), errors shown under the field.
+- Logged-in users visiting `/` are redirected (`/feed` or `/onboarding`). The route guard sends logged-out users from any `(app)` page to `/`.
+- Page metadata: title, description, Open Graph tags, `themeColor` `#003152`.
+- Accessibility: every input has a visible label and `autocomplete` (`email`, `current-password`, `new-password`); errors linked with `aria-describedby`; the segmented control is keyboard operable; contrast per Section 6.3.
+- Performance target: `/` loads under 150 KB of JavaScript (gzipped) and has a Largest Contentful Paint under 2.5 s on a simulated 4G connection.
+
+#### Onboarding (`/onboarding`)
+- Shown once, after the first login when `me` is `null`. A centered card with the logo, H1 "Choose your username", and:
+  - **Username** (lowercase letters, numbers, underscores, 3 to 20; live availability check, debounced 400 ms, using `profile(username)`: `null` means available; show a `Check` or `CircleAlert` with text).
+  - **Full name** (optional).
+- Submit calls `createProfile`; success goes to `/feed`. Backend errors (taken, reserved) are shown under the field.
+
+### 6.9 Frontend folder structure
+
+```
+social-app/
+├── PRD.md
+├── docker-compose.yml
+├── nginx/nginx.conf
+├── docs/ARCHITECTURE.md
+├── server/                           (backend, Part 1)
+└── web/                              (frontend, Part 2)
+    ├── public/
+    │   ├── sw.js                     hand-written service worker (FE11)
+    │   ├── icons/                    icon-192.png, icon-512.png, maskable-512.png, apple-touch-icon.png, favicon.ico
+    │   └── sounds/                   ringtone.mp3 (FE10)
+    ├── src/
+    │   ├── middleware.ts             (or proxy.ts) refresh Supabase session, guard routes
+    │   ├── app/
+    │   │   ├── layout.tsx            fonts, providers, metadata, viewport themeColor
+    │   │   ├── globals.css           Tailwind import and ALL design tokens
+    │   │   ├── manifest.ts           web app manifest
+    │   │   ├── page.tsx              "/" Login / Create account (the home page)
+    │   │   ├── not-found.tsx         branded 404
+    │   │   ├── error.tsx             branded error page
+    │   │   ├── offline/page.tsx      offline fallback
+    │   │   ├── design/page.tsx       dev-only style guide (404 in production)
+    │   │   ├── auth/
+    │   │   │   ├── callback/route.ts exchange the emailed code for a session
+    │   │   │   └── reset/page.tsx    set a new password
+    │   │   ├── onboarding/page.tsx   choose username
+    │   │   └── (app)/                everything below needs a session
+    │   │       ├── layout.tsx        AppShell: sidebar / rail / bottom tabs, providers (socket, calls)
+    │   │       ├── feed/page.tsx
+    │   │       ├── explore/page.tsx
+    │   │       ├── explore/tags/[name]/page.tsx
+    │   │       ├── reels/page.tsx              (optional, F16)
+    │   │       ├── create/page.tsx
+    │   │       ├── notifications/page.tsx
+    │   │       ├── messages/page.tsx
+    │   │       ├── messages/[conversationId]/page.tsx
+    │   │       ├── p/[postId]/page.tsx
+    │   │       ├── settings/page.tsx
+    │   │       └── [username]/page.tsx         profile (keep LAST: dynamic)
+    │   ├── components/
+    │   │   ├── ui/            Button, IconButton, Input, PasswordInput, Textarea, Segmented, Tabs, Avatar,
+    │   │   │                  Sheet, Modal, Toast, Skeleton, Spinner, Badge, EmptyState, ErrorState, Logo
+    │   │   ├── layout/        AppShell, Sidebar, IconRail, BottomNav, TopBar, UserMenu
+    │   │   ├── auth/          AuthCard, BrandPanel, LoginForm, SignupForm, ForgotPasswordForm,
+    │   │   │                  CheckEmailState, PasswordChecklist, OnboardingForm
+    │   │   ├── feed/          FeedList, PostCard, PostMediaCarousel, PostActions, StoriesTray
+    │   │   ├── post/          CommentList, CommentItem, CommentComposer, CreatePostForm, MediaPicker
+    │   │   ├── profile/       ProfileHeader, FollowButton, PostsGrid, FollowListSheet, EditProfileForm
+    │   │   ├── chat/          ConversationList, ConversationItem, MessageList, MessageBubble, Composer,
+    │   │   │                  TypingDots, NewChatSheet
+    │   │   ├── notifications/ NotificationItem, NotificationList
+    │   │   ├── stories/       StoryViewer, StoryProgressBar, CreateStoryForm
+    │   │   ├── calls/         IncomingCallSheet, CallScreen, CallControls
+    │   │   └── pwa/           InstallPrompt, PushToggle, OfflineBanner, UpdateToast
+    │   ├── lib/
+    │   │   ├── supabase/      client.ts, server.ts, middleware.ts
+    │   │   ├── graphql/       client.ts, documents/*.graphql, generated/ (codegen output, never edit)
+    │   │   ├── realtime/      socket.ts, events.ts
+    │   │   ├── webrtc/        peer.ts, signaling.ts
+    │   │   ├── media/         uploadToCloudinary.ts, resizeImage.ts, cdnUrl.ts
+    │   │   ├── pwa/           registerSW.ts, push.ts, install.ts
+    │   │   ├── validation/    auth.ts, profile.ts, post.ts (zod schemas)
+    │   │   ├── constants.ts   APP_NAME, routes, limits
+    │   │   └── utils/         cn.ts, format.ts (dates, counts), errors.ts
+    │   ├── hooks/             useAuth, useMe, useDebounce, useInfiniteScroll, useMediaQuery,
+    │   │                      useSocketEvent, useCall, useOnlineStatus
+    │   ├── providers/         QueryProvider, AuthProvider, SocketProvider, CallProvider, ToastProvider
+    │   └── types/             shared TS types not generated by codegen
+    ├── e2e/                   Playwright tests (fe01-*.spec.ts, fe02-*.spec.ts, ...)
+    ├── codegen.ts
+    ├── playwright.config.ts
+    ├── next.config.ts         images.remotePatterns for res.cloudinary.com; later output: 'standalone'
+    ├── postcss.config.mjs
+    ├── tsconfig.json          path alias "@/*" to "src/*"
+    ├── package.json
+    ├── .env.example           and .env.local (gitignored)
+    ├── eslint.config.mjs
+    └── Dockerfile             (FE13)
+```
+
+Naming: components `PascalCase.tsx`; hooks `useThing.ts`; everything else `camelCase.ts`. Route folders follow Next.js conventions. The static routes win over `[username]`, so **every static top-level route name must be in the backend's reserved-username list** (see F3).
+
+### 6.10 Frontend conventions
+
+- **Environment (`web/.env.example`):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_API_URL` (`http://localhost:4000/graphql`), `NEXT_PUBLIC_WS_URL` (`http://localhost:4000`), `NEXT_PUBLIC_SITE_URL` (`http://localhost:3000`). Only the publishable key is ever used in the browser.
+- **GraphQL:** all operations live in `lib/graphql/documents/*.graphql`; `npm run codegen` generates typed documents into `lib/graphql/generated/`. Never hand-write types for API data. Query keys follow `[entity, params]`. Lists use `useInfiniteQuery` with the backend's `nextCursor`.
+- **Optimistic updates** for like, save, follow, and sending a message (roll back and toast on error).
+- **Token handling:** the GraphQL client reads the access token from the Supabase session for every request. On `UNAUTHENTICATED`: refresh the session once, retry, otherwise sign out and go to `/`.
+- **Socket:** connect once after login (inside `SocketProvider`) with `auth: { token }` and `transports: ['websocket']`; when the Supabase token refreshes, update `socket.auth` and reconnect.
+- **Images:** `next/image` with Cloudinary `remotePatterns`; `cdnUrl(url, { width })` inserts `w_{width},q_auto,f_auto` into Cloudinary URLs. Resize images in the browser to at most 2048 px before upload.
+- **Security:** never use `dangerouslySetInnerHTML`; render captions and comments as text and turn `#tags` and `@mentions` into links safely; no secrets in client code.
+- **Infinite scroll:** `IntersectionObserver` sentinel at the end of lists.
+- **Errors:** a mutation failure shows a `Toast`; a failed page load shows `ErrorState` with a retry button.
+
+---
+
+## 7. Frontend features
+
+### FE1 — Foundation and design system
+**Requires:** nothing from the backend.
+**Build:**
+1. Create the app: `npx create-next-app@latest web` (TypeScript, ESLint, Tailwind, App Router, `src/` directory, import alias `@/*`). Install the Section 6.1 packages.
+2. Write `globals.css` with the Section 6.3 tokens, load both fonts in `layout.tsx`, add `lib/constants.ts`, `cn()` helper, `Logo`.
+3. Build every component in Section 6.7 with all states (default, hover, focus, disabled, loading, error).
+4. Build the dev-only style guide at `/design` (returns 404 in production): color swatches with names and contrast, the type scale, the icon set, and every component in every state.
+5. Configure ESLint, Prettier, Playwright, scripts `typecheck`, `lint`, `build`, `e2e`, and `.env.example`.
+6. Add placeholder `public/icons/*` generated from a simple navy square with the light-blue dot (final art later).
+**Test:**
+- `npm run typecheck && npm run lint && npm run build` pass.
+- Playwright `fe01`: `/design` renders all sections; Tab key reaches every component and the focus outline is visible; axe scan has no serious violations; no horizontal scroll at 360 px; a grep check fails the build if a raw hex color appears outside `globals.css`.
+- Manual: owner reviews `/design` in the browser and confirms colors, fonts, and icons (and confirms the light blue value).
+
+### FE2 — Home page: Log in / Create account (+ onboarding, reset, route guard)
+**Requires:** T0, F3.
+**Owner setup in Supabase:** Authentication, URL Configuration: Site URL `http://localhost:3000`; Redirect URLs `http://localhost:3000/auth/callback` and `http://localhost:3000/auth/reset`. Decide whether **Confirm email** is on (the default). Note: Supabase's built-in email sender has a very low hourly limit, so for repeated tests create users in the dashboard or add a custom SMTP.
+**Build:** everything in Section 6.8: `app/page.tsx` with `AuthCard`, `BrandPanel`, `LoginForm`, `SignupForm`, `ForgotPasswordForm`, `CheckEmailState`, `PasswordChecklist`; `lib/supabase/*`; `middleware.ts` (or `proxy.ts`); `auth/callback/route.ts`; `auth/reset/page.tsx`; `onboarding/page.tsx`; a sign-out helper; placeholder `/feed` page showing "Signed in as @username" and a **Log out** button.
+**Test (Playwright `fe02`, with `E2E_USER_EMAIL` and `E2E_USER_PASSWORD` in `.env.local`, pointing at the `alice` test user; the backend must be running):**
+1. `/` shows the brand panel (desktop) and the segmented control with "Log in" selected; toggling to "Create account" changes the title, fields, and `?mode=signup`.
+2. Client validation: invalid email, short password, and a missing letter or number each show the right message under the field.
+3. Wrong password shows "Email or password is incorrect."
+4. Correct credentials lead to `/feed` (or `/onboarding` if `me` is `null`, where choosing an unused username leads to `/feed`).
+5. Logged in, visiting `/` redirects; logged out, visiting `/feed` redirects to `/`; logging out returns to `/`.
+6. Forgot password shows the success message for any email.
+7. Mobile viewport (390 px): header plus sheet layout, no horizontal scroll. Axe scan has no serious violations.
+8. Onboarding availability: a taken username shows the error; a reserved name (`admin`) shows the error.
+**Manual:** real signup with a new email, click the emailed link, finish onboarding, log out, log in again, and run a password reset end to end.
+
+### FE3 — Data layer and app shell
+**Requires:** F3.
+**Build:** `lib/graphql/client.ts` (adds the bearer token, handles `UNAUTHENTICATED` as in Section 6.10), `codegen.ts` (reads the schema from the running backend), `QueryProvider`, `ToastProvider`, `useMe`; the `AppShell` with `Sidebar`, `IconRail`, `BottomNav`, `TopBar`, `UserMenu` (profile link, settings, log out); placeholder pages for every route in the structure; `Skeleton`, `EmptyState`, `ErrorState` wired into the shell.
+**Test (`fe03`):** the five bottom tabs navigate correctly at 390 px; the sidebar appears from `xl` and the rail from `md`; the active item is highlighted; `UserMenu` shows the logged-in username from `me`; a simulated expired token logs the user out to `/`; unknown routes show the branded 404.
+
+### FE4 — Profiles
+**Requires:** F3, F4, F5.
+**Build:** `[username]` page with `ProfileHeader` (avatar 96, name, `postsCount`, `followersCount`, `followingCount`, bio, private-account state), `FollowButton` (states Follow, Requested, Following with optimistic updates), a Message button, `PostsGrid` (placeholder until FE5), `FollowListSheet` (followers/following with infinite scroll); a block/unblock menu; the `/settings` profile section with `EditProfileForm` (name, username, bio, private toggle) and **avatar upload** through the signed Cloudinary flow (`lib/media/uploadToCloudinary.ts`, with a progress bar).
+**Test (`fe04`):** own profile shows an Edit button, another profile shows Follow; follow and unfollow update counts instantly; a private profile shows the locked state until accepted; saving the bio shows the new value after reload; avatar upload shows the new avatar; username change updates the URL; a blocked profile shows the not-found page.
+
+### FE5 — Create post and post detail
+**Requires:** F5, F6, F7.
+**Build:** `/create` with `MediaPicker` (up to 10 images or videos, preview carousel, reorder, remove), caption field with a character counter (2200), per-file upload progress, `CreatePostForm` calling `createPost`; `/p/[postId]` with `PostMediaCarousel`, `PostActions` (like, comment focus, share link copy, save), `CommentList` (infinite scroll, expandable replies), `CommentComposer`, delete own post or comment, hashtags and mentions rendered as links. Fill the profile `PostsGrid`.
+**Test (`fe05`):** create a post with two images, see it on the profile grid and in its detail page; like twice (toggle) updates the count; comment and reply appear; deleting removes them; oversize or wrong-type files are rejected with a clear message; the caption counter blocks more than 2200 characters.
+
+### FE6 — Feed, stories tray, explore, search
+**Requires:** F8, F9 (and F15 for the tray).
+**Build:** `/feed` with `FeedList` (infinite scroll, `PostCard`, skeletons, empty state "Follow people to fill your feed"), `StoriesTray` on top (hidden until F15 exists), `/explore` (trending grid, F14 ranking when present), a search field in the top bar and `/explore` with grouped results (people, tags), `/explore/tags/[name]`.
+**Test (`fe06`):** posts from followed users appear newest first; infinite scroll loads the next page without duplicates; liking from the feed updates optimistically; searching "al" shows alice; tag page lists tagged posts; empty states render.
+
+### FE7 — Real-time notifications
+**Requires:** F10, F11, F13.
+**Build:** `SocketProvider` (Section 6.10), `useSocketEvent`, bell icon with unread `Badge` in the top bar and nav, `/notifications` with `NotificationList` grouped "New", "Earlier", live insertion with a subtle `ice-100` highlight, click opens the target and marks it read, "Mark all as read".
+**Test (`fe07`, two browser contexts):** while user B is on any page, user A likes B's post: B's badge increments within 2 seconds without reload; opening the page lists it; marking all as read clears the badge; badge stays correct after reload.
+
+### FE8 — Messages
+**Requires:** F12 (and F11 presence).
+**Build:** `/messages` (two panes from `lg`: list and chat; single pane on mobile), `ConversationList` with unread badges and last message, `MessageList` (newest at the bottom, infinite scroll upward, date separators), `MessageBubble` (own: navy, others: `ice-100`; "Seen" under the last read message), `Composer` (text, image attachment through the `MESSAGE_IMAGE` upload flow, send on Enter), `TypingDots`, presence dot, optimistic send with `clientId` and a retry button on failure, `NewChatSheet` (search a user; create a group).
+**Test (`fe08`, two contexts):** a message sent in one context appears in the other within 2 seconds; unread badge appears and clears on opening; typing indicator shows; "Seen" appears after reading; a failed send (simulate offline) shows retry and later delivers once; group chat reaches all members.
+
+### FE9 — Stories
+**Requires:** F15.
+**Build:** `StoriesTray` (avatar ring: navy for unseen, `line` for seen, "Your story" first), full-screen `StoryViewer` (segmented progress bars, 5 s for images or the video length, tap left/right to move, press and hold to pause, swipe down or Escape to close, calls `viewStory`), `CreateStoryForm` (file picker, preview, caption, upload via `STORY_*` kinds), viewers list for your own story.
+**Test (`fe09`):** creating a story shows a ring on the tray; the other user sees the unseen ring, opens it, and the ring becomes seen; the owner's viewer list shows that user; expired stories disappear.
+
+### FE10 — Voice and video calls
+**Requires:** F18.
+**Build:** `CallProvider` and `useCall` wrapping `lib/webrtc/*` (uses `iceServers` from the API, signaling events from F18); call buttons (`Phone`, `Video`) in chat headers and profiles; `IncomingCallSheet` (appears anywhere in the app, plays a synthesized ring tone, Accept and Decline); `CallScreen` (remote video full screen, local video picture-in-picture, `CallControls`: mute, camera off, end; call timer; states calling, ringing, connecting, connected, ended); friendly handling for permission denied, busy, missed, and failed.
+**Test (`fe10`, two contexts with Chromium fake media flags `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`):** A calls B: B sees the incoming sheet; B accepts and both show a connected state and a running timer; audio and video calls, mute, camera off, end, decline, missed, busy, and permission-denied paths are covered. **Manual:** a real two-device call over the same network (not exercised).
+
+### FE11 — Progressive Web App
+**Requires:** F17.
+**Build:**
+1. `app/manifest.ts`: name, short name, `start_url: "/"`, `display: "standalone"`, `theme_color: "#003152"`, `background_color: "#FFFFFF"`, icons 192, 512, and maskable 512; `apple-touch-icon`.
+2. `public/sw.js` (hand-written, versioned cache names, old caches deleted on `activate`):
+   - Precache `/offline`, icons, and the app shell assets.
+   - Navigations: network first, fall back to `/offline`.
+   - Fonts and static assets: cache first. Cloudinary images: stale-while-revalidate, at most 60 entries.
+   - **Never cache** GraphQL requests, `/auth/*`, or WebSocket traffic.
+   - `push` handler (shows a notification from `event.data.json()`) and `notificationclick` handler (focus an existing window or open `url`).
+3. `lib/pwa/registerSW.ts` registers only in production; `UpdateToast` shows "New version available. Refresh" when a new worker is waiting.
+4. `InstallPrompt` (uses `beforeinstallprompt`; iOS shows manual "Add to Home Screen" steps), `PushToggle` in settings (permission flow, `vapidPublicKey`, `registerPushSubscription`, and unsubscribe), `OfflineBanner` (`useOnlineStatus`). Optionally set the app icon badge with `navigator.setAppBadge` to the unread count.
+**Test (`fe11`):** build and serve production (`npm run build && npm start`): manifest is valid and linked; service worker is active; Lighthouse installable check passes; going offline and reloading shows `/offline`; GraphQL calls are not in any cache; enabling push registers a subscription row in the database; a like from another user while the tab is closed shows a system notification and clicking it opens the post. **Manual:** install to the home screen on a phone and repeat.
+
+### FE12 — Polish and quality pass
+**Requires:** all features above.
+**Build:** review every screen for loading, empty, and error states; designed 404 and error pages; consistent form validation messages; full keyboard and screen-reader pass (axe: zero serious or critical); `prefers-reduced-motion` support; image sizing and lazy loading; bundle analysis (remove unused code); responsive QA at 360, 390, 768, 1024, and 1440 px. Optional (ask the owner): dark mode using the existing token structure.
+**Test (`fe12`):** Lighthouse on `/` and `/feed` (mobile): Performance 90 or more, Accessibility 95 or more, Best Practices 95 or more, SEO 90 or more; axe scan over every route; screenshot checks at the five widths show no overflow; run `npm run e2e` (all FE tests) green.
+**Status:** Added a designed App Router error boundary, explicit avatar dimensions and lazy loading, and expanded serious/critical axe checks across public and authenticated screens. Full E2E (32 tests), lint, typecheck, and production build pass; overflow is checked at all five widths. Raw production JS chunks were reviewed (about 1.4 MiB uncompressed). Lighthouse scores and a visual screenshot audit remain unverified.
+
+### FE13 — Containerise the frontend and run the full stack
+**Requires:** F21, F22.
+**Build:** set `output: 'standalone'` in `next.config.ts`; `web/Dockerfile` (multi-stage, `node:22-slim`, non-root user, `NEXT_PUBLIC_*` passed as build args because public variables are baked in at build time); add a `web` service to `docker-compose.yml`; update `nginx/nginx.conf` so `/` goes to `web`, and `/graphql`, `/socket.io/` (WebSocket upgrade headers), and `/health` go to the API upstream; nginx container port 80 is published on host `8080` (keep `4000:80` so existing smoke tests still work). Update Supabase redirect URLs for the new origin.
+**Test:** `docker compose up --build`: `http://localhost:8080` shows the home page; log in; create a post; like it from a second browser; messages and notifications work in real time through nginx; `docker compose ps` shows everything healthy; `docker images` sizes are reported; `npm run e2e` passes with `baseURL` pointing at `http://localhost:8080`.
 
 ---
 
@@ -1310,6 +1812,9 @@ The Next.js PWA frontend: design system, screens, service worker and manifest, o
 | `STUN_URL`, `TURN_URL`, `TURN_SECRET` | calls | F18 |
 | `RING_TIMEOUT_MS` | calls | default `30000` |
 | `SERVER_URL` | smoke tests | default `http://localhost:4000/graphql` |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | web (browser) | same values as the server's Supabase settings; publishable key only |
+| `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_WS_URL`, `NEXT_PUBLIC_SITE_URL` | web | `http://localhost:4000/graphql`, `http://localhost:4000`, `http://localhost:3000` |
+| `E2E_USER_EMAIL`, `E2E_USER_PASSWORD` | web Playwright tests | credentials of the `alice` test user |
 
 ## Appendix C — Error codes
 
@@ -1331,6 +1836,7 @@ The Next.js PWA frontend: design system, screens, service worker and manifest, o
 - **Token expired (about 1 hour):** smoke helpers re-login automatically; for manual tests run `npm run login`.
 - **BullMQ error about `maxRetriesPerRequest`:** use a dedicated Redis connection with `maxRetriesPerRequest: null`.
 - **Socket connects locally but not in Docker:** `localhost` inside a container is the container; use service names.
+- **Frontend shows a blank page or login loop:** check the Supabase Site URL and Redirect URLs, the `NEXT_PUBLIC_*` values, and that the middleware (or proxy) file name matches the installed Next.js version.
 - **Cached data looks stale:** check the invalidation list of the feature and the key's TTL in `redis-cli`.
 
 *End of PRD.*

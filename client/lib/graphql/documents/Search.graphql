@@ -1,0 +1,27 @@
+query SearchUsers($query: String!, $first: Int!, $after: String) {
+  searchUsers(query: $query, first: $first, after: $after) {
+    items {
+      id
+      username
+      fullName
+      avatarUrl
+    }
+    nextCursor
+  }
+}
+
+query SearchHashtags($query: String!, $first: Int!) {
+  searchHashtags(query: $query, first: $first) {
+    name
+    postsCount
+  }
+}
+
+query HashtagPosts($name: String!, $first: Int!, $after: String) {
+  hashtagPosts(name: $name, first: $first, after: $after) {
+    items {
+      ...PostFields
+    }
+    nextCursor
+  }
+}

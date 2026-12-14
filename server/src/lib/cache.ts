@@ -20,6 +20,7 @@ export async function cacheGetOrSet<T>(
 
   console.debug("cache miss", { key });
   const value = await loader();
+  console.debug("cache set", { key, value: JSON.stringify(value).slice(0, 100) });
   await redis.set(key, JSON.stringify(value), "EX", ttlSeconds);
   return value;
 }

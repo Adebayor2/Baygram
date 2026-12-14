@@ -1,0 +1,7 @@
+node_modules
+.next
+.next-e2e
+.env*
+npm-debug.log*
+test-results
+playwright-report

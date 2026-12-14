@@ -1,0 +1,132 @@
+fragment PostFields on Post {
+  id
+  caption
+  media {
+    publicId
+    url
+    type
+    width
+    height
+    durationSec
+  }
+  author {
+    id
+    username
+    fullName
+    avatarUrl
+  }
+  likesCount
+  commentsCount
+  viewerHasLiked
+  viewerHasSaved
+  createdAt
+}
+
+fragment CommentFields on Comment {
+  id
+  author {
+    id
+    username
+    fullName
+    avatarUrl
+  }
+  body
+  parentId
+  repliesCount
+  createdAt
+}
+
+query ProfilePostGrid($username: String!, $first: Int!, $after: String) {
+  userPosts(username: $username, first: $first, after: $after) {
+    items {
+      ...PostFields
+    }
+    nextCursor
+  }
+}
+
+query HomeFeed($first: Int!, $after: String) {
+  homeFeed(first: $first, after: $after) {
+    items {
+      ...PostFields
+    }
+    nextCursor
+  }
+}
+
+query ExplorePosts($first: Int!, $after: String) {
+  explore(first: $first, after: $after) {
+    items {
+      ...PostFields
+    }
+    nextCursor
+  }
+}
+
+query PostDetail($id: ID!) {
+  post(id: $id) {
+    ...PostFields
+  }
+}
+
+query PostComments($postId: ID!, $first: Int!, $after: String) {
+  comments(postId: $postId, first: $first, after: $after) {
+    items {
+      ...CommentFields
+    }
+    nextCursor
+  }
+}
+
+query PostReplies($commentId: ID!, $first: Int!, $after: String) {
+  replies(commentId: $commentId, first: $first, after: $after) {
+    items {
+      ...CommentFields
+    }
+    nextCursor
+  }
+}
+
+mutation CreatePost($input: CreatePostInput!) {
+  createPost(input: $input) {
+    ...PostFields
+  }
+}
+
+mutation LikePost($postId: ID!) {
+  likePost(postId: $postId) {
+    ...PostFields
+  }
+}
+
+mutation UnlikePost($postId: ID!) {
+  unlikePost(postId: $postId) {
+    ...PostFields
+  }
+}
+
+mutation SavePost($postId: ID!) {
+  savePost(postId: $postId) {
+    ...PostFields
+  }
+}
+
+mutation UnsavePost($postId: ID!) {
+  unsavePost(postId: $postId) {
+    ...PostFields
+  }
+}
+
+mutation AddPostComment($postId: ID!, $body: String!, $parentId: ID) {
+  addComment(postId: $postId, body: $body, parentId: $parentId) {
+    ...CommentFields
+  }
+}
+
+mutation DeletePostComment($commentId: ID!) {
+  deleteComment(commentId: $commentId)
+}
+
+mutation DeletePost($postId: ID!) {
+  deletePost(postId: $postId)
+}

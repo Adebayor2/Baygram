@@ -1,0 +1,8 @@
+query CurrentMe {
+  me {
+    id
+    username
+    fullName
+    avatarUrl
+  }
+}

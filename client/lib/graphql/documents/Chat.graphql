@@ -1,0 +1,86 @@
+fragment ConversationFields on Conversation {
+  id
+  isGroup
+  title
+  members {
+    ...ProfileListItem
+  }
+  lastMessage {
+    id
+    body
+    createdAt
+    deleted
+  }
+  unreadCount
+  lastMessageAt
+}
+
+fragment MessageFields on Message {
+  id
+  conversationId
+  sender {
+    id
+    username
+    fullName
+    avatarUrl
+  }
+  body
+  media {
+    publicId
+    url
+    type
+  }
+  createdAt
+  deleted
+  clientId
+}
+
+query Conversations($first: Int!, $after: String) {
+  conversations(first: $first, after: $after) {
+    items {
+      ...ConversationFields
+    }
+    nextCursor
+  }
+}
+
+query Conversation($id: ID!) {
+  conversation(id: $id) {
+    ...ConversationFields
+  }
+}
+
+query Messages($conversationId: ID!, $first: Int!, $after: String) {
+  messages(conversationId: $conversationId, first: $first, after: $after) {
+    items {
+      ...MessageFields
+    }
+    nextCursor
+  }
+}
+
+mutation StartConversation($username: String!) {
+  startConversation(username: $username) {
+    ...ConversationFields
+  }
+}
+
+mutation CreateGroup($title: String!, $usernames: [String!]!) {
+  createGroup(title: $title, usernames: $usernames) {
+    ...ConversationFields
+  }
+}
+
+mutation SendChatMessage($input: SendMessageInput!) {
+  sendMessage(input: $input) {
+    ...MessageFields
+  }
+}
+
+mutation MarkConversationRead($conversationId: ID!) {
+  markConversationRead(conversationId: $conversationId)
+}
+
+mutation DeleteChatMessage($messageId: ID!) {
+  deleteMessage(messageId: $messageId)
+}

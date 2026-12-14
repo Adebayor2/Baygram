@@ -1,0 +1,39 @@
+fragment NotificationFields on Notification {
+  id
+  type
+  actor {
+    id
+    username
+    fullName
+    avatarUrl
+  }
+  post {
+    id
+  }
+  comment {
+    id
+  }
+  readAt
+  createdAt
+}
+
+query Notifications($first: Int!, $after: String) {
+  notifications(first: $first, after: $after) {
+    items {
+      ...NotificationFields
+    }
+    nextCursor
+  }
+}
+
+query UnreadNotificationsCount {
+  unreadNotificationsCount
+}
+
+mutation MarkNotificationRead($id: ID!) {
+  markNotificationRead(id: $id)
+}
+
+mutation MarkAllNotificationsRead {
+  markAllNotificationsRead
+}

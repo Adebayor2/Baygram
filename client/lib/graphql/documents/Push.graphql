@@ -1,0 +1,11 @@
+query VapidPublicKey {
+  vapidPublicKey
+}
+
+mutation RegisterPushSubscription($input: PushSubscriptionInput!) {
+  registerPushSubscription(input: $input)
+}
+
+mutation UnregisterPushSubscription($endpoint: String!) {
+  unregisterPushSubscription(endpoint: $endpoint)
+}

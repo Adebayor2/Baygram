@@ -1,9 +1,10 @@
 import { Emitter } from "@socket.io/redis-emitter";
 import { redis } from "../config/redis.js";
+import { logger } from "../config/logger.js";
 
 const emitterRedis = redis.duplicate();
 emitterRedis.on("error", (error: Error) =>
-  console.error("Socket.IO emitter Redis error:", error.message)
+  logger.error({ err: error }, "Socket.IO emitter Redis error")
 );
 let localEmit:
   | ((room: string, event: string, payload: unknown) => void)
@@ -53,7 +54,7 @@ export async function emitToUser(
   emitter.to(room).emit(event, payload);
   const subscriberCounts = await Promise.all(publications);
   if (subscriberCounts.some((count) => count === 0)) {
-    console.warn(`No Socket.IO Redis adapter subscribed for event ${event}.`);
+    logger.warn({ event, room }, "No Socket.IO Redis adapter subscribed");
   }
   if (localEmit) localEmit(room, event, payload);
 }

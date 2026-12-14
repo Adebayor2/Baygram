@@ -6,6 +6,7 @@ import { redis } from "../config/redis.js";
 import { verifyToken } from "../auth/getUser.js";
 import { connectPresence, disconnectPresence } from "./presence.js";
 import { prisma } from "../config/db.js";
+import { logger } from "../config/logger.js";
 import {
   sendMessage,
   markConversationRead,
@@ -46,16 +47,16 @@ export function initIO(httpServer: http.Server): SocketIOServer {
   const pubClient = redis.duplicate();
   const subClient = redis.duplicate();
   pubClient.on("error", (error: Error) =>
-    console.error("Socket.IO Redis publisher error:", error.message)
+    logger.error({ err: error }, "Socket.IO Redis publisher error")
   );
   subClient.on("error", (error: Error) =>
-    console.error("Socket.IO Redis subscriber error:", error.message)
+    logger.error({ err: error }, "Socket.IO Redis subscriber error")
   );
   io.adapter(createAdapter(pubClient, subClient));
   registerLocalEmitter((room, event, payload) => {
     io?.to(room).emit(event, payload);
   });
-  console.log(`Socket.IO Redis adapter attached: ${io.of("/").adapter.constructor.name}`);
+  logger.info({ adapter: io.of("/").adapter.constructor.name }, "Socket.IO Redis adapter attached");
 
   io.use(async (socket, next) => {
     const token =
@@ -81,10 +82,7 @@ export function initIO(httpServer: http.Server): SocketIOServer {
     void Promise.resolve(joined)
       .then(() => socket.emit("ready", { userId, instance: env.instanceId }))
       .catch((error: unknown) => {
-        console.error(
-          "Could not join the user's Socket.IO room:",
-          error instanceof Error ? error.message : String(error)
-        );
+        logger.error({ err: error, userId }, "Could not join Socket.IO room");
         socket.disconnect(true);
       });
 

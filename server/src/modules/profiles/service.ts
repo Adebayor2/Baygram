@@ -83,8 +83,8 @@ export async function getProfileByUsername(
   return cacheGetOrSet(
     redisKeys.profileCache(normalizedUsername),
     PROFILE_CACHE_TTL_SECONDS,
-    () =>
-      prisma.profile.findUnique({
+    async () => {
+      return prisma.profile.findUnique({
         where: { username: normalizedUsername },
         select: {
           id: true,
@@ -97,7 +97,8 @@ export async function getProfileByUsername(
           createdAt: true,
           updatedAt: true,
         },
-      }),
+      });
+    },
     parseCachedProfile
   );
 }

@@ -6,7 +6,7 @@ import cors from "cors";
  import depthLimit from "graphql-depth-limit";
  import { GraphQLError } from "graphql";
 import { ApolloServer } from "@apollo/server";
-import { expressMiddleware } from "@as-integrations/express5";
+import { expressMiddleware } from "@as-integrations/express4";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
 
 import { env } from "./config/env.js";
@@ -235,12 +235,12 @@ async function start() {
   );
 
   httpServer.listen(env.port, () => {
-    console.log(`Server ready at http://localhost:${env.port}/graphql`);
+    logger.info({ port: env.port }, "Server ready");
   });
 }
 
 start().catch((err) => {
-  console.error("Failed to start server:", err);
+  logger.fatal({ err }, "Failed to start server");
   process.exit(1);
 });
 
