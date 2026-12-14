@@ -101,6 +101,13 @@ async function mockSession(page: Page, expireAfterLogin = false) {
       });
       return;
     }
+    if (body.query.includes("HomeFeed")) {
+      await route.fulfill({
+        status: 200,
+        json: { data: { homeFeed: { items: [], nextCursor: null } } },
+      });
+      return;
+    }
     await route.fulfill({ status: 200, json: { data: { me: profile } } });
   });
 }

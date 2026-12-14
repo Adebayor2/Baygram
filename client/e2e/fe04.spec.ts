@@ -363,6 +363,7 @@ test("profile settings save bio and username changes navigate to the new URL", a
 }) => {
   await signIn(page);
   await page.goto("/settings");
+  await expect(page.getByLabel("Bio")).toBeVisible();
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(
     accessibility.violations.filter((violation) =>

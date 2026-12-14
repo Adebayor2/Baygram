@@ -218,7 +218,8 @@ export default function EditProfileForm() {
     resolver: zodResolver(editProfileSchema),
     mode: "onBlur",
   });
-  const bioLength = useWatch({ control: form.control, name: "bio" })?.length ?? 0;
+  const bioLength =
+    useWatch({ control: form.control, name: "bio" })?.length ?? 0;
   const profile = profileQuery.data?.me;
 
   useEffect(() => {
@@ -248,11 +249,15 @@ export default function EditProfileForm() {
 
   if (profileQuery.isPending) {
     return (
-      <div className="space-y-4" aria-label="Loading profile settings">
+      <section
+        className="space-y-4"
+        aria-label="Loading profile settings"
+        aria-busy="true"
+      >
         <Skeleton className="h-28 w-full" />
         <Skeleton className="h-12 w-full" />
         <Skeleton className="h-28 w-full" />
-      </div>
+      </section>
     );
   }
   if (profileQuery.isError) {
