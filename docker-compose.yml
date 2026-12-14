@@ -20,6 +20,8 @@ services:
     environment:
       REDIS_URL: redis://redis:6379
       PORT: 4000
+      NODE_ENV: production
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:8080}
     depends_on:
       redis:
         condition: service_healthy
@@ -67,6 +69,7 @@ services:
       - ./server/.env
     environment:
       REDIS_URL: redis://redis:6379
+      NODE_ENV: production
     depends_on:
       redis:
         condition: service_healthy

@@ -1,5 +1,4 @@
 import type { PrismaClient } from "@prisma/client";
-import { prisma } from "../config/db.js";
 
 interface VisibilityInput {
   viewerId: string | null;
@@ -24,23 +23,24 @@ export function decideVisibility({
 export async function canViewOwnerContent(
   viewerId: string | null,
   ownerId: string,
-  client: PrismaClient = prisma
+  client?: PrismaClient
 ): Promise<boolean> {
   if (!viewerId) return false;
   if (viewerId === ownerId) return true;
 
+  const database = client ?? (await import("../config/db.js")).prisma;
   const [owner, follow, block] = await Promise.all([
-    client.profile.findUnique({
+    database.profile.findUnique({
       where: { id: ownerId },
       select: { isPrivate: true },
     }),
-    client.follow.findUnique({
+    database.follow.findUnique({
       where: {
         followerId_followingId: { followerId: viewerId, followingId: ownerId },
       },
       select: { status: true },
     }),
-    client.block.findFirst({
+    database.block.findFirst({
       where: {
         OR: [
           { blockerId: viewerId, blockedId: ownerId },

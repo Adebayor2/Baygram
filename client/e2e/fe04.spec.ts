@@ -375,7 +375,7 @@ test("profile settings save bio and username changes navigate to the new URL", a
   await expect(page.getByRole("status")).toContainText(
     "Profile changes saved.",
   );
-  await page.reload();
+  await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.getByLabel("Bio")).toHaveValue("A new profile bio");
 
   await page.getByLabel("Username").fill("alice_new");

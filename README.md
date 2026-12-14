@@ -24,11 +24,12 @@ BayGram is an Instagram-style social PWA with profiles, posts, follows, messages
 Copy the examples and replace placeholders:
 
 ```bash
+cp .env.example .env
 cp server/.env.example server/.env
 cp client/.env.example client/.env.local
 ```
 
-Use the Supabase Session pooler URI for `DATABASE_URL`, with `?sslmode=require`. Use only the Supabase publishable key in browser and server configuration. Never use a secret or service-role key in `NEXT_PUBLIC_*`.
+The root `.env` supplies the `NEXT_PUBLIC_*` build arguments and `CLIENT_ORIGIN` to Docker Compose. Keep it populated with your public Supabase URL and publishable key before building the web image; set `CLIENT_ORIGIN` to the URL users visit. For local Compose, the example uses `http://localhost:8080`. Use the Supabase Session pooler URI for `DATABASE_URL`, with `?sslmode=require`. Use only the Supabase publishable key in browser and server configuration. Never use a secret or service-role key in `NEXT_PUBLIC_*`.
 
 Required server values are defined in `server/src/config/env.ts`. The client values are listed in `client/.env.example`.
 
@@ -77,7 +78,7 @@ docker compose ps
 ```
 
 - PWA through nginx: http://localhost:8080
-- GraphQL-compatible API route: http://localhost:4000/graphql
+- GraphQL API through nginx: http://localhost:4000/graphql
 - API health through nginx: http://localhost:4000/health
 
 Apply Prisma migrations:

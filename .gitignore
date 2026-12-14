@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+server/.env
+server/test-users.json
+client/.env.local
+client/test-results/
+client/playwright-report/
+
+node_modules/
+dist/
+coverage/

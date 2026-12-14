@@ -14,7 +14,7 @@ async function main(): Promise<void> {
     throw new Error(`Login failed: ${error?.message ?? "No access token returned."}`);
   }
 
-  process.stdout.write("Login succeeded.\n");
+  process.stdout.write(`${data.session.access_token}\n`);
 }
 
 main().catch((error: unknown) => {
