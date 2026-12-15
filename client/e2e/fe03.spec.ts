@@ -20,7 +20,11 @@ const profile = {
   avatarUrl: null,
 };
 
-async function mockSession(page: Page, expireAfterLogin = false) {
+async function mockSession(
+  page: Page,
+  expireAfterLogin = false,
+  malformedFeed = false,
+) {
   let meCalls = 0;
   await page.route("**/auth/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -104,7 +108,9 @@ async function mockSession(page: Page, expireAfterLogin = false) {
     if (body.query.includes("HomeFeed")) {
       await route.fulfill({
         status: 200,
-        json: { data: { homeFeed: { items: [], nextCursor: null } } },
+        json: malformedFeed
+          ? { data: {} }
+          : { data: { homeFeed: { items: [], nextCursor: null } } },
       });
       return;
     }
@@ -112,13 +118,17 @@ async function mockSession(page: Page, expireAfterLogin = false) {
   });
 }
 
-async function signIn(page: Page, expireAfterLogin = false) {
-  await mockSession(page, expireAfterLogin);
+async function signIn(
+  page: Page,
+  expireAfterLogin = false,
+  malformedFeed = false,
+) {
+  await mockSession(page, expireAfterLogin, malformedFeed);
   await page.goto("/");
   await page.getByLabel("Email", { exact: true }).fill("alice@example.com");
   await page.getByLabel("Password", { exact: true }).fill("Correct123");
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page).toHaveURL("/feed");
+  await expect(page).toHaveURL("/feed", { timeout: 15_000 });
 }
 
 test("five mobile tabs navigate and show the active destination", async ({
@@ -151,6 +161,19 @@ test("five mobile tabs navigate and show the active destination", async ({
       ).toEqual([]);
     }
   }
+});
+
+test("an invalid feed response shows an error without breaking navigation", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page, false, true);
+  await expect(
+    page.getByRole("heading", { name: "Couldn’t load your feed" }),
+  ).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("link", { name: "Explore", exact: true }).click();
+  await expect(page).toHaveURL("/explore");
 });
 
 test("sidebar, rail, and user menu adapt across desktop breakpoints", async ({

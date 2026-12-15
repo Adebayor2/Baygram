@@ -15,10 +15,7 @@ import { redis } from "./config/redis.js";
 import { supabase } from "./config/supabase.js";
 import { typeDefs, resolvers } from "./graphql/schema.js";
 import { buildContext, type AppContext } from "./graphql/context.js";
-import { initIO } from "./realtime/io.js";
-import { getIO } from "./realtime/io.js";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { getIO, initIO } from "./realtime/io.js";
 import { configurePush, registerChatPushHook } from "./modules/push/service.js";
 import { logger } from "./config/logger.js";
 import { rateLimit } from "./lib/rateLimit.js";
@@ -146,31 +143,22 @@ async function start() {
   await apollo.start();
   initIO(server);
 
-  if (env.nodeEnv !== "production") {
-    const serverDir = dirname(fileURLToPath(import.meta.url));
-    app.use("/push-test", express.static(join(serverDir, "..", "public", "push-test")));
-    app.use("/call-test", express.static(join(serverDir, "..", "public", "call-test")));
-  }
-
   app.get("/health", (_req, res) => {
     // Liveness stays cheap; dependency checks belong to /ready.
     res.json({ status: "ok", instance: env.instanceId });
   });
 
-  app.get("/ready", async (req, res) => {
-    const simulate = env.nodeEnv !== "production" ? req.query.simulate : undefined;
+  app.get("/ready", async (_req, res) => {
     let postgresUp = false;
-    if (simulate !== "postgres_down") {
-      try {
-        await withTimeout(prisma.$queryRaw`SELECT 1`, 5000, "Postgres timeout");
-        postgresUp = true;
-      } catch {
-        postgresUp = false;
-      }
+    try {
+      await withTimeout(prisma.$queryRaw`SELECT 1`, 5000, "Postgres timeout");
+      postgresUp = true;
+    } catch {
+      postgresUp = false;
     }
 
     let redisUp = false;
-    if (simulate !== "redis_down" && redis.status === "ready") {
+    if (redis.status === "ready") {
       try {
         const pingResult = await withTimeout(redis.ping(), 2000, "Redis ping timeout");
         if (pingResult === "PONG") {

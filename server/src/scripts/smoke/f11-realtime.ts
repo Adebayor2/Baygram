@@ -57,15 +57,10 @@ export async function run(): Promise<void> {
   let aliceOne: Awaited<ReturnType<typeof socketClient>> | null = null;
   let aliceTwo: Awaited<ReturnType<typeof socketClient>> | null = null;
     if (
-      !(await step("alice receives ready and ping acknowledgement", async () => {
+      !(await step("alice receives ready event", async () => {
         aliceOne = await socketClient("alice");
         const ready = await aliceOne.once<{ userId: string; instance: string }>("ready");
         assertEqual(ready.userId, aliceId, "ready userId");
-        const ping = await aliceOne.emitAck<{ pong: boolean; instance: string }>(
-          "ping:test",
-          {}
-        );
-        assertEqual(ping.pong, true, "ping pong");
       }))
     ) return;
 

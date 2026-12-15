@@ -4,7 +4,7 @@ services:
     container_name: BayGram_redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redisdata:/data
     healthcheck:
@@ -22,6 +22,7 @@ services:
       PORT: 4000
       NODE_ENV: production
       CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:8080}
+      TURN_SECRET: ${TURN_SECRET:?Set TURN_SECRET in the root .env file}
     depends_on:
       redis:
         condition: service_healthy
@@ -70,6 +71,7 @@ services:
     environment:
       REDIS_URL: redis://redis:6379
       NODE_ENV: production
+      TURN_SECRET: ${TURN_SECRET:?Set TURN_SECRET in the root .env file}
     depends_on:
       redis:
         condition: service_healthy
@@ -99,7 +101,7 @@ services:
       - --fingerprint
       - --lt-cred-mech
       - --use-auth-secret
-      - --static-auth-secret=${TURN_SECRET:-baygram-dev-turn-secret}
+      - --static-auth-secret=${TURN_SECRET:?Set TURN_SECRET in the root .env file}
       - --realm=social-app
       - --listening-port=3478
       - --relay-ip=0.0.0.0

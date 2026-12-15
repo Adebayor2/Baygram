@@ -13,8 +13,21 @@ export default function FeedHome() {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const feed = useInfiniteQuery({
     queryKey: ["home-feed"],
-    queryFn: ({ pageParam }) =>
-      graphqlRequest(HomeFeedDocument, { first: 20, after: pageParam }),
+    queryFn: async ({ pageParam }) => {
+      const result = await graphqlRequest(HomeFeedDocument, {
+        first: 20,
+        after: pageParam,
+      });
+      if (
+        !result.homeFeed ||
+        !Array.isArray(result.homeFeed.items) ||
+        (result.homeFeed.nextCursor !== null &&
+          typeof result.homeFeed.nextCursor !== "string")
+      ) {
+        throw new Error("The API returned an invalid feed response.");
+      }
+      return result;
+    },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) =>
       lastPage.homeFeed.nextCursor ?? undefined,

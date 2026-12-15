@@ -86,13 +86,6 @@ export function initIO(httpServer: http.Server): SocketIOServer {
         socket.disconnect(true);
       });
 
-    socket.on("ping:test", (payload: unknown, acknowledgement?: (value: unknown) => void) => {
-      void payload;
-      if (typeof acknowledgement === "function") {
-        acknowledgement({ pong: true, instance: env.instanceId });
-      }
-    });
-
     socket.on(
       "call:invite",
       async (

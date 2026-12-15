@@ -116,7 +116,6 @@ social-app/
     ├── Dockerfile                   (F21)
     ├── .env  .env.example  test-users.json (gitignored: .env, test-users.json)
     ├── prisma/schema.prisma  prisma/migrations/
-    ├── public/                      (dev-only test pages: push-test, call-test)
     └── src/
         ├── server.ts  worker.ts
         ├── config/    env, db, redis, supabase, cloudinary, logger, queues
@@ -764,7 +763,7 @@ extend type Mutation {
 2. Refactor `auth/getUser.ts` to export `verifyToken(token)` returning `{ id, email, exp } | null`. HTTP and sockets share it.
 3. Create `realtime/io.ts` with `initIO(httpServer)`: Socket.IO with CORS from `CLIENT_ORIGIN`; Redis adapter using `redis.duplicate()` for the pub and sub clients. Call it in `server.ts` on the **same** `httpServer`. Export `getIO()`.
 4. **Auth middleware**: read `socket.handshake.auth.token`, call `verifyToken`, set `socket.data.userId`; otherwise `next(new Error('UNAUTHENTICATED'))`.
-5. On connection: `socket.join('user:' + userId)` (a personal room, so any server instance can reach this user); emit `ready` with `{ userId, instance }`; handle `ping:test` with an acknowledgement `{ pong: true, instance }`.
+5. On connection: `socket.join('user:' + userId)` (a personal room, so any server instance can reach this user); emit `ready` with `{ userId, instance }`.
 6. **Token expiry**: schedule `socket.disconnect(true)` at the token's `exp` time (clear on disconnect). Clients must reconnect with a fresh token.
 7. **Presence** (`realtime/presence.ts`):
    - Connect: `INCR presence:conn:{userId}` and `EXPIRE 90`.
@@ -781,7 +780,7 @@ extend type Mutation {
 
 ### Smoke test `f11`
 1. Connecting without a token or with a bad token: `connect_error` with message `UNAUTHENTICATED`.
-2. alice connects: receives `ready`. `ping:test` acknowledges with `pong: true`.
+2. alice connects and receives `ready`.
 3. Redis `presence:conn:{aliceId}` is `1` with TTL at most 90. A second alice connection makes it `2`. Closing both removes the key and sets `presence:lastseen:{aliceId}`.
 4. If bob follows alice: while alice is connected, `presence("alice")` as bob gives `isOnline: true`; as carol (not a follower) gives `false` and `lastSeenAt: null`.
 5. Check the Redis adapter is attached (log or inspect `io.of('/').adapter.constructor.name`).
@@ -1067,16 +1066,11 @@ extend type Mutation {
 - Add queue `push` and processor `push:send` (3 attempts).
 - **Only push when the user is offline**: skip if Redis key `presence:conn:{userId}` exists (they will get the real-time event).
 - Trigger from the notification processor (title/body per type, for example `"{username} liked your post"`, `"{username} started following you"`) and from the `onMessageCreated` hook in F12 for offline recipients (`"{username}: {first 80 characters}"`, url `/messages/{conversationId}`). Payload JSON: `{ title, body, url, icon, tag }`. Plain text only.
-- Dev-only test page (`NODE_ENV !== 'production'`): serve `server/public/` with `express.static`. Create `public/push-test/index.html` and `public/push-test/sw.js` (scope `/push-test/`). The page has a field to paste a token and a Subscribe button: fetch `vapidPublicKey`, ask notification permission, call `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })`, then `registerPushSubscription`. `sw.js` handles `push` (show notification from `event.data.json()`) and `notificationclick` (open `url`). Works on `localhost`. Note for the owner: iOS only supports push for PWAs installed to the home screen.
-
-### Smoke test `f17` (automated part)
+### Smoke test `f17`
 1. `vapidPublicKey` returns a non-empty string. Registering a fake subscription twice leaves one row; registering the same endpoint as bob moves ownership to bob; `unregisterPushSubscription` removes it.
 2. With an injected fake sender that throws `{ statusCode: 410 }`: `sendToUser` deletes that subscription. With a fake that succeeds: called once per subscription.
 3. Offline rule: while the user has a presence key, no push is sent; with the key removed, the sender is called.
 4. Payload text for a LIKE notification matches the expected title and body.
-
-### Manual test (tell the owner exactly this)
-Open `http://localhost:4000/push-test/`, paste a token, click Subscribe, close or minimise the tab, then have another user like the first user's post. A system notification should appear.
 
 ---
 
@@ -1150,8 +1144,6 @@ either: call:end ──► both: call:ended
 - `call:end`: compute `durationSec`, write `CallLog` with `COMPLETED`, emit `call:ended` to both, clear keys. Reject gives `REJECTED`; cancel gives `CANCELED`.
 - `iceServers`: always a STUN entry (`STUN_URL`, default `stun:stun.l.google.com:19302`). If `TURN_URL` and `TURN_SECRET` are set, add a TURN entry with **time-limited credentials**: `username = "{expiryUnixSeconds}:{userId}"`, `credential = base64(HMAC-SHA1(TURN_SECRET, username))`, valid 1 hour.
 - Add a coturn service to `docker-compose.yml` using `use-auth-secret` with `TURN_SECRET`, realm `social-app`, ports `3478/udp`, `3478/tcp`, and a small relay range such as `49160-49200/udp`. Note for the owner: two browser tabs on one machine work with STUN only; TURN matters across restrictive networks, and relaying through Docker Desktop can be unreliable locally.
-- Dev-only test page `public/call-test/index.html` (plain HTML and JavaScript, served by the same static route as F17): paste token, Connect, username input, Audio and Video buttons, an incoming-call prompt with Accept and Reject, `getUserMedia`, `RTCPeerConnection` using `iceServers` from GraphQL, signaling through Socket.IO (the server already serves `/socket.io/socket.io.js`), local and remote video elements.
-
 ### Smoke test `f18` (signaling, no media)
 Two socket clients, alice and bob.
 1. alice invites bob: bob receives `call:incoming`. bob accepts: alice receives `call:accepted`.
@@ -1162,9 +1154,6 @@ Two socket clients, alice and bob.
 6. Timeout: invite with `ringTimeoutMs: 3000` and no answer. Both receive `call:missed` within about 5 seconds; log is `MISSED`; bob has a `MISSED_CALL` notification.
 7. Blocked user: `call:failed` with `FORBIDDEN`. Calling yourself fails.
 8. `iceServers` returns STUN, and TURN with a username of the form `timestamp:userId` when configured.
-
-### Manual test (tell the owner exactly this)
-Open `http://localhost:4000/call-test/` in two tabs, paste alice's token in one and bob's in the other, call from one tab, accept in the other. Both camera and microphone streams should appear.
 
 ---
 

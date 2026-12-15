@@ -5,7 +5,7 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl \
   && rm -rf /var/lib/apt/lists/*
 
-# Prisma config requires a syntactically valid URL during client generation.
+# Prisma config requires a syntact
 ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
 
 COPY package*.json ./

@@ -29,7 +29,9 @@ cp server/.env.example server/.env
 cp client/.env.example client/.env.local
 ```
 
-The root `.env` supplies the `NEXT_PUBLIC_*` build arguments and `CLIENT_ORIGIN` to Docker Compose. Keep it populated with your public Supabase URL and publishable key before building the web image; set `CLIENT_ORIGIN` to the URL users visit. For local Compose, the example uses `http://localhost:8080`. Use the Supabase Session pooler URI for `DATABASE_URL`, with `?sslmode=require`. Use only the Supabase publishable key in browser and server configuration. Never use a secret or service-role key in `NEXT_PUBLIC_*`.
+The root `.env` supplies the `NEXT_PUBLIC_*` build arguments, `CLIENT_ORIGIN`, and the required shared `TURN_SECRET` to Docker Compose. The same TURN secret is passed to the API and coturn; use a unique high-entropy value. Keep the Supabase URL and publishable key populated before building the web image; set `CLIENT_ORIGIN` to the URL users visit. For local Compose, the example uses `http://localhost:8080`. Use the Supabase Session pooler URI for `DATABASE_URL`, with `?sslmode=require`. Use only the Supabase publishable key in browser and server configuration. Never use a secret or service-role key in `NEXT_PUBLIC_*`.
+
+Redis is only published to `127.0.0.1` for local host-side tools; application containers use the private Compose network. Production deployments should terminate TLS at a trusted reverse proxy.
 
 Required server values are defined in `server/src/config/env.ts`. The client values are listed in `client/.env.example`.
 
